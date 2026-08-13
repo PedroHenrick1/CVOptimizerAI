@@ -1,0 +1,55 @@
+using CVOptimizerAI.Application.Interfaces.AI;
+using CVOptimizerAI.Domain.Interfaces;
+using CVOptimizerAI.Domain.Interfaces.Repositories;
+using CVOptimizerAI.Infrastructure.AI.Gemini;
+using CVOptimizerAI.Infrastructure.Data;
+using CVOptimizerAI.Infrastructure.Data.Repositories;
+using CVOptimizerAI.Infrastructure.Pdf;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace CVOptimizerAI.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        // 1. Banco de Dados SQL Server
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? "Server=(localdb)\\mssqllocaldb;Database=CVOptimizerDb;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
+
+        services.AddDbContext<ApplicationDbContext>(options =>
+            options.UseSqlServer(connectionString, sqlOptions =>
+            {
+                sqlOptions.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName);
+                sqlOptions.EnableRetryOnFailure(
+                    maxRetryCount: 5,
+                    maxRetryDelay: TimeSpan.FromSeconds(30),
+                    errorNumbersToAdd: null);
+            }));
+
+        // 2. Repositórios
+        services.AddScoped<IResumeRepository, ResumeRepository>();
+        services.AddScoped<IJobPositionRepository, JobPositionRepository>();
+        services.AddScoped<IOptimizationSessionRepository, OptimizationSessionRepository>();
+
+        // 3. Extrator de PDF
+        services.AddScoped<IPdfExtractor, PdfPigExtractor>();
+
+        // 4. Configurações e Cliente Google Gemini AI
+        services.Configure<GeminiOptions>(configuration.GetSection(GeminiOptions.SectionName));
+        services.AddHttpClient<GeminiApiClient>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(120);
+        });
+
+        services.AddScoped<IAiPromptBuilder, GeminiPromptBuilder>();
+        services.AddScoped<IAiResumeOptimizer, GeminiResumeOptimizer>();
+        services.AddScoped<IAiResumeService, GeminiAiResumeService>();
+
+        return services;
+    }
+}

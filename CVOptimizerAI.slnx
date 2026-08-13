@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CVOptimizerAI.Application/CVOptimizerAI.Application.csproj" />
+    <Project Path="src/CVOptimizerAI.Domain/CVOptimizerAI.Domain.csproj" />
+    <Project Path="src/CVOptimizerAI.Infrastructure/CVOptimizerAI.Infrastructure.csproj" />
+  </Folder>
+  <Project Path="CVOptimizerAI/CVOptimizerAI.csproj" />
+</Solution>
