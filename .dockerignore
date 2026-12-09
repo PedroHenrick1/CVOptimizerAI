@@ -1,0 +1,14 @@
+**/bin
+**/obj
+.git
+.vs
+.vscode
+.env
+.env.*
+**/node_modules
+frontend/dist
+frontend/.angular
+*.user
+*.suo
+**/appsettings.Development.json
+**/appsettings.Local.json

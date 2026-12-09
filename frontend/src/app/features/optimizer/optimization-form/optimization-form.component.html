@@ -1,0 +1,186 @@
+<section class="card form-card">
+  <div class="card-header">
+    <div>
+      <h2>Nova Otimização de Currículo</h2>
+      <p class="subtitle">
+        Envie seu currículo e a descrição da vaga para gerar análise ATS e versão otimizada com IA.
+      </p>
+    </div>
+
+    <div class="mode-tabs" role="tablist" aria-label="Modo de envio do currículo">
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="mode() === 'pdf'"
+        (click)="setMode('pdf')"
+        [disabled]="isSubmitting()"
+      >
+        Enviar PDF
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="mode() === 'text'"
+        (click)="setMode('text')"
+        [disabled]="isSubmitting()"
+      >
+        Colar Texto
+      </button>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">
+      <strong>Erro:</strong> {{ errorMessage() }}
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="section-block">
+      <h3>1. Seu Currículo</h3>
+
+      @if (mode() === 'pdf') {
+        <div
+          class="dropzone"
+          [class.dragging]="isDragging()"
+          [class.has-file]="!!selectedFile()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+        >
+          @if (!selectedFile()) {
+            <input
+              #fileInput
+              type="file"
+              accept=".pdf,application/pdf"
+              class="sr-only"
+              (change)="onFileSelected($event)"
+              [disabled]="isSubmitting()"
+            />
+            <div class="dropzone-content">
+              <span class="dropzone-icon">PDF</span>
+              <p>Arraste seu currículo em PDF aqui ou</p>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="fileInput.click()"
+                [disabled]="isSubmitting()"
+              >
+                Selecionar arquivo
+              </button>
+            </div>
+          } @else {
+            <div class="file-preview">
+              <div>
+                <div class="file-name">{{ selectedFile()!.name }}</div>
+                <div class="file-size">{{ formatFileSize(selectedFile()!.size) }}</div>
+              </div>
+              <button
+                type="button"
+                class="btn btn-ghost"
+                (click)="removeFile()"
+                [disabled]="isSubmitting()"
+              >
+                Remover
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="form-grid">
+          <div class="field">
+            <label for="candidateName">Nome do Candidato (opcional)</label>
+            <input
+              id="candidateName"
+              type="text"
+              formControlName="candidateName"
+              placeholder="Ex.: Maria Silva"
+            />
+          </div>
+          <div class="field full-width">
+            <label for="resumeRawText">Texto completo do currículo *</label>
+            <textarea
+              id="resumeRawText"
+              rows="8"
+              formControlName="resumeRawText"
+              placeholder="Cole aqui suas experiências, habilidades, formação e resumo..."
+            ></textarea>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="section-block">
+      <h3>2. Detalhes da Vaga Alvo</h3>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="jobTitle">Título da Vaga *</label>
+          <input
+            id="jobTitle"
+            type="text"
+            formControlName="jobTitle"
+            placeholder="Ex.: Desenvolvedor .NET Sênior"
+          />
+          @if (form.controls.jobTitle.touched && form.controls.jobTitle.invalid) {
+            <span class="field-error">Informe o título da vaga.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="companyName">Empresa (opcional)</label>
+          <input
+            id="companyName"
+            type="text"
+            formControlName="companyName"
+            placeholder="Ex.: Tech Corp"
+          />
+        </div>
+
+        <div class="field">
+          <label for="seniority">Senioridade</label>
+          <select id="seniority" formControlName="seniority">
+            @for (option of seniorityOptions; track option.value) {
+              <option [ngValue]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="location">Localização (opcional)</label>
+          <input
+            id="location"
+            type="text"
+            formControlName="location"
+            placeholder="Ex.: Remoto / São Paulo - SP"
+          />
+        </div>
+
+        <div class="field full-width">
+          <label for="jobDescription">Descrição da Vaga *</label>
+          <textarea
+            id="jobDescription"
+            rows="6"
+            formControlName="jobDescription"
+            placeholder="Cole os requisitos, responsabilidades e stack técnica da vaga..."
+          ></textarea>
+          @if (form.controls.jobDescription.touched && form.controls.jobDescription.invalid) {
+            <span class="field-error">Informe a descrição completa da vaga (mínimo 10 caracteres).</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      @if (isSubmitting()) {
+        <div class="loading-indicator">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Analisando currículo com IA... isso pode levar alguns segundos.</span>
+        </div>
+      }
+      <button type="submit" class="btn btn-primary" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Otimizando...' : 'Otimizar Currículo' }}
+      </button>
+    </div>
+  </form>
+</section>

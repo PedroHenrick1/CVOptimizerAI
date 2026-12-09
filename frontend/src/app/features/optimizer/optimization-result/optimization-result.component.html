@@ -1,0 +1,253 @@
+<div class="result-wrapper">
+  <section class="card result-header">
+    <div>
+      <div class="badge-row">
+        <span class="badge">{{ statusLabels[result.status] || 'Processada' }}</span>
+        <span class="session-id">Sessão: {{ result.sessionId }}</span>
+      </div>
+      <h2>Resultado da Otimização</h2>
+      <p class="subtitle">
+        Criada em {{ result.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+        @if (result.completedAt) {
+          <span>· Concluída em {{ result.completedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+        }
+      </p>
+    </div>
+
+    <button type="button" class="btn btn-secondary" (click)="resetRequested.emit()">
+      Nova Otimização
+    </button>
+  </section>
+
+  @if (result.errorMessage) {
+    <div class="alert alert-error">
+      <strong>Aviso da sessão:</strong> {{ result.errorMessage }}
+    </div>
+  }
+
+  @if (result.score; as score) {
+    <section class="score-grid">
+      <article class="card score-card">
+        <span class="score-label">Compatibilidade Geral</span>
+        <strong class="score-value" [class]="scoreTier(score.overallScore)">
+          {{ score.overallScore }}%
+        </strong>
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            [class]="scoreTier(score.overallScore)"
+            [style.width.%]="score.overallScore"
+          ></div>
+        </div>
+      </article>
+
+      <article class="card score-card">
+        <span class="score-label">Habilidades (Skills)</span>
+        <strong class="score-value" [class]="scoreTier(score.skillsScore)">
+          {{ score.skillsScore }}%
+        </strong>
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            [class]="scoreTier(score.skillsScore)"
+            [style.width.%]="score.skillsScore"
+          ></div>
+        </div>
+      </article>
+
+      <article class="card score-card">
+        <span class="score-label">Experiência</span>
+        <strong class="score-value" [class]="scoreTier(score.experienceScore)">
+          {{ score.experienceScore }}%
+        </strong>
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            [class]="scoreTier(score.experienceScore)"
+            [style.width.%]="score.experienceScore"
+          ></div>
+        </div>
+      </article>
+
+      <article class="card score-card">
+        <span class="score-label">Palavras-chave ATS</span>
+        <strong class="score-value" [class]="scoreTier(score.keywordsScore)">
+          {{ score.keywordsScore }}%
+        </strong>
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            [class]="scoreTier(score.keywordsScore)"
+            [style.width.%]="score.keywordsScore"
+          ></div>
+        </div>
+      </article>
+    </section>
+  }
+
+  @if (result.feedback; as fb) {
+    <section class="card">
+      <h3>Análise e Feedback ATS</h3>
+
+      <div class="feedback-grid">
+        <div class="feedback-box">
+          <h4>Pontos Fortes</h4>
+          @if (fb.keyStrengths.length) {
+            <ul>
+              @for (item of fb.keyStrengths; track $index) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">Nenhum ponto listado.</p>
+          }
+        </div>
+
+        <div class="feedback-box">
+          <h4>Sugestões de Melhoria</h4>
+          @if (fb.improvementSuggestions.length) {
+            <ul>
+              @for (item of fb.improvementSuggestions; track $index) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">Nenhuma sugestão adicional.</p>
+          }
+        </div>
+
+        <div class="feedback-box">
+          <h4>Skills Faltantes</h4>
+          @if (fb.missingSkills.length) {
+            <div class="chips">
+              @for (skill of fb.missingSkills; track $index) {
+                <span class="chip chip-warn">{{ skill }}</span>
+              }
+            </div>
+          } @else {
+            <p class="muted">Nenhuma skill faltante identificada.</p>
+          }
+        </div>
+
+        <div class="feedback-box">
+          <h4>Palavras-chave Faltantes</h4>
+          @if (fb.missingKeywords.length) {
+            <div class="chips">
+              @for (kw of fb.missingKeywords; track $index) {
+                <span class="chip chip-warn">{{ kw }}</span>
+              }
+            </div>
+          } @else {
+            <p class="muted">Nenhuma palavra-chave faltante identificada.</p>
+          }
+        </div>
+      </div>
+
+      @if (fb.atsOptimizationNotes) {
+        <div class="ats-notes">
+          <strong>Notas ATS:</strong> {{ fb.atsOptimizationNotes }}
+        </div>
+      }
+    </section>
+  }
+
+  <section class="card">
+    <div class="resume-header">
+      <div class="mode-tabs">
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activeTab() === 'structured'"
+          (click)="setTab('structured')"
+        >
+          Visão Estruturada
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activeTab() === 'markdown'"
+          (click)="setTab('markdown')"
+        >
+          Markdown
+        </button>
+      </div>
+
+      @if (result.optimizedMarkdownContent) {
+        <div class="md-actions">
+          <button type="button" class="btn btn-secondary" (click)="copyMarkdown()">
+            {{ copied() ? 'Copiado!' : 'Copiar Markdown' }}
+          </button>
+          <button type="button" class="btn btn-primary" (click)="downloadMarkdown()">
+            Baixar .md
+          </button>
+        </div>
+      }
+    </div>
+
+    @if (activeTab() === 'structured') {
+      @if (result.optimizedSummary) {
+        <div class="structured-block">
+          <h4>Resumo Profissional Otimizado</h4>
+          <p>{{ result.optimizedSummary }}</p>
+        </div>
+      }
+
+      @if (result.optimizedSkills.length) {
+        <div class="structured-block">
+          <h4>Competências Otimizadas</h4>
+          <div class="chips">
+            @for (skill of result.optimizedSkills; track $index) {
+              <span class="chip">
+                {{ skill.name }}
+                <small>({{ skill.category }})</small>
+              </span>
+            }
+          </div>
+        </div>
+      }
+
+      @if (result.optimizedExperiences.length) {
+        <div class="structured-block">
+          <h4>Experiências Otimizadas</h4>
+          <div class="exp-list">
+            @for (exp of result.optimizedExperiences; track $index) {
+              <article class="exp-item">
+                <div class="exp-top">
+                  <div>
+                    <strong>{{ exp.position }}</strong> · {{ exp.companyName }}
+                  </div>
+                  @if (exp.location) {
+                    <span class="muted">{{ exp.location }}</span>
+                  }
+                </div>
+                <p class="exp-desc">{{ exp.description }}</p>
+
+                @if (exp.keyAchievements.length) {
+                  <ul>
+                    @for (ach of exp.keyAchievements; track $index) {
+                      <li>{{ ach }}</li>
+                    }
+                  </ul>
+                }
+
+                @if (exp.technologiesUsed.length) {
+                  <div class="chips">
+                    @for (tech of exp.technologiesUsed; track $index) {
+                      <span class="chip chip-soft">{{ tech }}</span>
+                    }
+                  </div>
+                }
+              </article>
+            }
+          </div>
+        </div>
+      }
+    } @else {
+      @if (result.optimizedMarkdownContent) {
+        <pre class="markdown-preview">{{ result.optimizedMarkdownContent }}</pre>
+      } @else {
+        <p class="muted">Nenhum conteúdo Markdown gerado nesta sessão.</p>
+      }
+    }
+  </section>
+</div>

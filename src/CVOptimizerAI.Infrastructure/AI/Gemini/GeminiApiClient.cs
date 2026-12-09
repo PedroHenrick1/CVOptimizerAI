@@ -51,6 +51,7 @@ public class GeminiApiClient
             GenerationConfig = new GeminiGenerationConfig
             {
                 Temperature = 0.2,
+                MaxOutputTokens = _options.MaxOutputTokens > 0 ? _options.MaxOutputTokens : null,
                 ResponseMimeType = "application/json"
             }
         };
@@ -76,8 +77,24 @@ public class GeminiApiClient
             var candidate = geminiResponse.Candidates?.FirstOrDefault()
                 ?? throw new DomainException("A API do Gemini não retornou nenhum candidato de resposta.");
 
-            var rawText = candidate.Content?.Parts?.FirstOrDefault()?.Text
-                ?? throw new DomainException("A resposta gerada pelo Gemini está vazia.");
+            if (string.Equals(candidate.FinishReason, "MAX_TOKENS", StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogWarning("Resposta do Gemini truncada por limite de tokens (MaxOutputTokens={MaxTokens}).", _options.MaxOutputTokens);
+                throw new DomainException(
+                    $"A resposta do Gemini foi truncada pelo limite de tokens de saída ({_options.MaxOutputTokens}). " +
+                    "Aumente 'GeminiSettings:MaxOutputTokens' ou reduza o tamanho do currículo/vaga.");
+            }
+
+            // Modelos recentes podem dividir a resposta em várias partes e incluir partes de raciocínio (thought).
+            var answerParts = candidate.Content?.Parts?
+                .Where(p => p.Thought != true && !string.IsNullOrEmpty(p.Text))
+                .Select(p => p.Text)
+                .ToList();
+
+            if (answerParts is null || answerParts.Count == 0)
+                throw new DomainException($"A resposta gerada pelo Gemini está vazia (finishReason: {candidate.FinishReason ?? "desconhecido"}).");
+
+            var rawText = string.Concat(answerParts);
 
             var cleanJson = CleanJsonText(rawText);
 

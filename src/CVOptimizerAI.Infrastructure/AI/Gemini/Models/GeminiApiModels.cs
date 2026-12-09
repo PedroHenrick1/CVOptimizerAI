@@ -38,6 +38,13 @@ public class GeminiPart
 {
     [JsonPropertyName("text")]
     public string Text { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Indica partes de "raciocínio" (thinking) retornadas por modelos recentes; não fazem parte da resposta final.
+    /// </summary>
+    [JsonPropertyName("thought")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Thought { get; set; }
 }
 
 public class GeminiGenerationConfig
@@ -46,12 +53,15 @@ public class GeminiGenerationConfig
     public double Temperature { get; set; } = 0.2;
 
     [JsonPropertyName("topP")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? TopP { get; set; }
 
     [JsonPropertyName("topK")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? TopK { get; set; }
 
     [JsonPropertyName("maxOutputTokens")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? MaxOutputTokens { get; set; }
 
     [JsonPropertyName("responseMimeType")]

@@ -23,8 +23,8 @@ public class WorkExperience : ValueObject
         DateTime? startDate = null,
         DateTime? endDate = null,
         bool isCurrentRole = false,
-        IEnumerable<string>? keyAchievements = null,
-        IEnumerable<string>? technologiesUsed = null)
+        IReadOnlyList<string>? keyAchievements = null,
+        IReadOnlyList<string>? technologiesUsed = null)
     {
         if (string.IsNullOrWhiteSpace(companyName))
             throw new DomainException("O nome da empresa é obrigatório na experiência profissional.");

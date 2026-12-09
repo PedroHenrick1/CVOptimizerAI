@@ -11,10 +11,10 @@ public class AnalysisFeedback : ValueObject
     public string? AtsOptimizationNotes { get; }
 
     public AnalysisFeedback(
-        IEnumerable<string>? keyStrengths = null,
-        IEnumerable<string>? missingSkills = null,
-        IEnumerable<string>? missingKeywords = null,
-        IEnumerable<string>? improvementSuggestions = null,
+        IReadOnlyList<string>? keyStrengths = null,
+        IReadOnlyList<string>? missingSkills = null,
+        IReadOnlyList<string>? missingKeywords = null,
+        IReadOnlyList<string>? improvementSuggestions = null,
         string? atsOptimizationNotes = null)
     {
         KeyStrengths = keyStrengths?.Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()).ToList().AsReadOnly()

@@ -1,0 +1,98 @@
+<div class="app-shell">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" (click)="startNew()" role="button" tabindex="0" (keydown.enter)="startNew()">
+        <span class="brand-badge">CV</span>
+        <div>
+          <h1>CVOptimizerAI</h1>
+          <p>Otimização inteligente de currículos para ATS</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span
+          class="health-pill"
+          [class.ok]="apiHealthy() === true"
+          [class.down]="apiHealthy() === false"
+          (click)="refreshHealth()"
+          title="Clique para verificar conexão com API e SQL Server"
+        >
+          <span class="dot"></span>
+          @if (apiHealthy() === true) {
+            API + SQL Server OK
+          } @else if (apiHealthy() === false) {
+            API Indisponível
+          } @else {
+            Verificando API...
+          }
+        </span>
+
+        <a
+          class="btn btn-ghost"
+          href="http://localhost:5000/swagger"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Swagger API
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <div class="main-content">
+      @if (sessionError()) {
+        <div class="alert alert-error">{{ sessionError() }}</div>
+      }
+
+      @if (loadingSession()) {
+        <div class="card loading-card">
+          <span class="spinner"></span>
+          <span>Carregando sessão do SQL Server...</span>
+        </div>
+      } @else if (currentResult(); as result) {
+        <app-optimization-result [result]="result" (resetRequested)="startNew()" />
+      } @else {
+        <app-optimization-form (optimizationCompleted)="onOptimizationCompleted($event)" />
+      }
+    </div>
+
+    <aside class="sidebar">
+      <section class="card">
+        <div class="sidebar-header">
+          <h3>Sessões Recentes</h3>
+          @if (recentSessions.items().length) {
+            <button type="button" class="link-btn" (click)="recentSessions.clear()">Limpar</button>
+          }
+        </div>
+
+        @if (recentSessions.items().length) {
+          <ul class="session-list">
+            @for (item of recentSessions.items(); track item.sessionId) {
+              <li>
+                <button
+                  type="button"
+                  class="session-item"
+                  [class.active]="currentResult()?.sessionId === item.sessionId"
+                  (click)="openSession(item)"
+                >
+                  <div class="session-title">{{ item.jobTitle }}</div>
+                  <div class="session-meta">
+                    <span>{{ item.companyName || 'Empresa não informada' }}</span>
+                    @if (item.overallScore !== null && item.overallScore !== undefined) {
+                      <strong>{{ item.overallScore }}%</strong>
+                    }
+                  </div>
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty-history">
+            Suas otimizações aparecerão aqui para consulta rápida via SQL Server.
+          </p>
+        }
+      </section>
+    </aside>
+  </main>
+</div>

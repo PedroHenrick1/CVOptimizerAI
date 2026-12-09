@@ -53,3 +53,9 @@ TestResults/
 [Tt]est[Rr]esult*/
 coverage/
 *.cobertura.xml
+
+## Frontend Angular
+node_modules/
+frontend/dist/
+frontend/.angular/
+

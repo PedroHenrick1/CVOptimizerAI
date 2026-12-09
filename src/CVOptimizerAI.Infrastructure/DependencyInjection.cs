@@ -18,8 +18,14 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         // 1. Banco de Dados SQL Server
-        var connectionString = configuration.GetConnectionString("DefaultConnection")
-            ?? "Server=(localdb)\\mssqllocaldb;Database=CVOptimizerDb;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                "A connection string 'DefaultConnection' não foi configurada. " +
+                "Defina-a via variável de ambiente 'ConnectionStrings__DefaultConnection', " +
+                "appsettings.Development.json (local, ignorado no Git) ou dotnet user-secrets.");
+        }
 
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlServer(connectionString, sqlOptions =>
