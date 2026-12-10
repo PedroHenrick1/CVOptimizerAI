@@ -13,6 +13,7 @@ namespace CVOptimizerAI.Application.Services;
 public class OptimizationAppService : IOptimizationAppService
 {
     private readonly IPdfExtractor _pdfExtractor;
+    private readonly IPdfGenerator _pdfGenerator;
     private readonly IAiResumeOptimizer _aiResumeOptimizer;
     private readonly IResumeRepository _resumeRepository;
     private readonly IJobPositionRepository _jobPositionRepository;
@@ -20,12 +21,14 @@ public class OptimizationAppService : IOptimizationAppService
 
     public OptimizationAppService(
         IPdfExtractor pdfExtractor,
+        IPdfGenerator pdfGenerator,
         IAiResumeOptimizer aiResumeOptimizer,
         IResumeRepository resumeRepository,
         IJobPositionRepository jobPositionRepository,
         IOptimizationSessionRepository sessionRepository)
     {
         _pdfExtractor = pdfExtractor;
+        _pdfGenerator = pdfGenerator;
         _aiResumeOptimizer = aiResumeOptimizer;
         _resumeRepository = resumeRepository;
         _jobPositionRepository = jobPositionRepository;
@@ -124,6 +127,40 @@ public class OptimizationAppService : IOptimizationAppService
             return Result<OptimizationResponseDto>.Failure("Sessão de otimização não encontrada.");
 
         return Result<OptimizationResponseDto>.Success(MapToDto(session));
+    }
+
+    public async Task<Result<GeneratedPdfDto>> GenerateSessionPdfAsync(
+        Guid sessionId,
+        CancellationToken cancellationToken = default)
+    {
+        var session = await _sessionRepository.GetWithDetailsAsync(sessionId, cancellationToken);
+        if (session is null)
+            return Result<GeneratedPdfDto>.Failure("Sessão de otimização não encontrada.");
+
+        if (session.Resume is null)
+            return Result<GeneratedPdfDto>.Failure("Currículo associado à sessão não encontrado.");
+
+        if (string.IsNullOrWhiteSpace(session.OptimizedMarkdownContent) &&
+            string.IsNullOrWhiteSpace(session.OptimizedSummary) &&
+            session.OptimizedExperiences.Count == 0)
+        {
+            return Result<GeneratedPdfDto>.Failure("Esta sessão não possui conteúdo otimizado para gerar o PDF.");
+        }
+
+        try
+        {
+            var pdfBytes = await _pdfGenerator.GenerateOptimizedPdfAsync(
+                session.Resume,
+                session,
+                cancellationToken);
+
+            var fileName = $"curriculo-otimizado-{session.Id.ToString("N")[..8]}.pdf";
+            return Result<GeneratedPdfDto>.Success(new GeneratedPdfDto(pdfBytes, fileName));
+        }
+        catch (Exception ex)
+        {
+            return Result<GeneratedPdfDto>.Failure($"Erro ao gerar o PDF do currículo: {ex.Message}");
+        }
     }
 
     private async Task<Result<OptimizationResponseDto>> ProcessOptimizationAsync(

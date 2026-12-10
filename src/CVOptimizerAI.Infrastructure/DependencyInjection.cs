@@ -42,8 +42,11 @@ public static class DependencyInjection
         services.AddScoped<IJobPositionRepository, JobPositionRepository>();
         services.AddScoped<IOptimizationSessionRepository, OptimizationSessionRepository>();
 
-        // 3. Extrator de PDF
+        // 3. Extrator e Gerador de PDF
         services.AddScoped<IPdfExtractor, PdfPigExtractor>();
+        services.AddSingleton<PlaywrightBrowserProvider>();
+        services.AddSingleton<ResumeHtmlTemplateBuilder>();
+        services.AddScoped<IPdfGenerator, PlaywrightPdfGenerator>();
 
         // 4. Configurações e Cliente Google Gemini AI
         services.Configure<GeminiOptions>(configuration.GetSection(GeminiOptions.SectionName));

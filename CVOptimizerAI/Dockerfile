@@ -17,7 +17,17 @@ FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
 WORKDIR /app
 
 ENV ASPNETCORE_HTTP_PORTS=8080
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 EXPOSE 8080
 
 COPY --from=build /app/publish .
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libatomic1 \
+    fonts-liberation \
+    fonts-dejavu-core \
+    && chmod +x /app/.playwright/node/linux-x64/node \
+    && /app/.playwright/node/linux-x64/node /app/.playwright/package/cli.js install --with-deps chromium \
+    && rm -rf /var/lib/apt/lists/*
+
 ENTRYPOINT ["dotnet", "CVOptimizerAI.dll"]

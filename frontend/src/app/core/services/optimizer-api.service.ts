@@ -44,6 +44,13 @@ export class OptimizerApiService {
     return this.http.get<OptimizationResponseDto>(`${this.baseUrl}/sessions/${encodeURIComponent(id)}`);
   }
 
+  getSessionPdf(id: string, download = false): Observable<Blob> {
+    const query = download ? '?download=true' : '';
+    return this.http.get(`${this.baseUrl}/sessions/${encodeURIComponent(id)}/pdf${query}`, {
+      responseType: 'blob',
+    });
+  }
+
   checkHealth(): Observable<HealthStatus> {
     return this.http.get<HealthStatus>('/health');
   }

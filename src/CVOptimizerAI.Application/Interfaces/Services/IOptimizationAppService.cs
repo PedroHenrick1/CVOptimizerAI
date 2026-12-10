@@ -17,4 +17,8 @@ public interface IOptimizationAppService
     Task<Result<OptimizationResponseDto>> GetSessionByIdAsync(
         Guid sessionId,
         CancellationToken cancellationToken = default);
+
+    Task<Result<GeneratedPdfDto>> GenerateSessionPdfAsync(
+        Guid sessionId,
+        CancellationToken cancellationToken = default);
 }

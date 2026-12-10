@@ -122,4 +122,41 @@ public class ResumeOptimizerController : ControllerBase
 
         return Ok(result.Value);
     }
+
+    /// <summary>
+    /// Gera e retorna o currículo otimizado em formato PDF (inline para preview ou attachment para download).
+    /// </summary>
+    [HttpGet("sessions/{id:guid}/pdf")]
+    [Produces("application/pdf")]
+    [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetSessionPdf(
+        [FromRoute] Guid id,
+        [FromQuery] bool download = false,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _optimizationAppService.GenerateSessionPdfAsync(id, cancellationToken);
+
+        if (result.IsFailure)
+        {
+            _logger.LogWarning("Falha ao gerar PDF da sessão {SessionId}: {Error}", id, result.Error);
+
+            if (result.Error is not null && result.Error.Contains("não encontrad", StringComparison.OrdinalIgnoreCase))
+            {
+                return NotFound(new { error = result.Error });
+            }
+
+            return BadRequest(new { error = result.Error });
+        }
+
+        var pdf = result.Value!;
+        if (download)
+        {
+            return File(pdf.Content, "application/pdf", pdf.FileName);
+        }
+
+        Response.Headers.ContentDisposition = $"inline; filename=\"{pdf.FileName}\"";
+        return File(pdf.Content, "application/pdf");
+    }
 }

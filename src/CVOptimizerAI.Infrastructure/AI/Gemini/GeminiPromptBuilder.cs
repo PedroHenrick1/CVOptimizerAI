@@ -16,7 +16,12 @@ public class GeminiPromptBuilder : IAiPromptBuilder
         2. Reestruture as experiências profissionais utilizando verbos de ação e o método STAR / fórmula XYZ ("Realizou [X], medido por [Y], aplicando [Z]").
         3. Destaque competências técnicas, frameworks e metodologias que a vaga valoriza.
         4. Otimize o Resumo Profissional para criar um gancho imediato com o cargo desejado.
-        5. Gere um conteúdo Markdown completo, elegante e pronto para leitura ou exportação.
+        5. Gere `optimizedMarkdown` como o currículo completo em formato corporativo ATS-friendly, pronto para conversão em PDF, seguindo rigorosamente esta estrutura:
+           - Primeira linha: `# Nome Completo`
+           - Segunda linha (parágrafo único): informações de contato separadas por ` | ` (Cidade/UF | E-mail | Telefone | LinkedIn | GitHub/Portfólio, conforme constarem no currículo original)
+           - Seções em `##`: `## Resumo Profissional`, `## Experiência Profissional`, `## Formação Acadêmica`, `## Habilidades`, e `## Certificações e Idiomas` (quando aplicável)
+           - Em experiências profissionais, use `### Cargo — Empresa`, seguido na linha abaixo por `*Mês/Ano – Mês/Ano | Local*`, contexto breve opcional e bullets objetivos iniciados com `- `
+           - Evite tabelas complexas, emojis ou colunas múltiplas para manter 100% de compatibilidade com leitores ATS.
 
         FORMATO DE RESPOSTA OBRIGATÓRIO:
         Retorne ESTRITAMENTE um objeto JSON válido (sem tags markdown ```json envolventes ou texto explicativo fora do JSON) correspondendo ao seguinte schema:
@@ -55,7 +60,7 @@ public class GeminiPromptBuilder : IAiPromptBuilder
               "level": "Avançado"
             }
           ],
-          "optimizedMarkdown": "# Nome Completo\n\n## Resumo Profissional\n...\n## Experiência Profissional\n...\n## Habilidades\n..."
+          "optimizedMarkdown": "# Nome Completo\n\nSão Paulo, SP | email@exemplo.com | (11) 99999-9999 | linkedin.com/in/perfil\n\n## Resumo Profissional\n...\n\n## Experiência Profissional\n\n### Cargo — Nome da Empresa\n*Jan/2022 – Mai/2024 | Remoto*\n- Conquista 1 com métrica e impacto\n\n## Formação Acadêmica\n...\n\n## Habilidades\n..."
         }
         """;
     }

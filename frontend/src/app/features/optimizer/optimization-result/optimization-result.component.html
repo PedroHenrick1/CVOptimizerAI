@@ -157,6 +157,14 @@
         <button
           type="button"
           class="tab-btn"
+          [class.active]="activeTab() === 'pdf'"
+          (click)="setTab('pdf')"
+        >
+          Preview PDF
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
           [class.active]="activeTab() === 'structured'"
           (click)="setTab('structured')"
         >
@@ -172,19 +180,52 @@
         </button>
       </div>
 
-      @if (result.optimizedMarkdownContent) {
-        <div class="md-actions">
+      <div class="md-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="pdfLoading() || downloadingPdf()"
+          (click)="downloadPdf()"
+        >
+          {{ downloadingPdf() ? 'Baixando...' : 'Baixar PDF' }}
+        </button>
+        @if (result.optimizedMarkdownContent) {
           <button type="button" class="btn btn-secondary" (click)="copyMarkdown()">
             {{ copied() ? 'Copiado!' : 'Copiar Markdown' }}
           </button>
-          <button type="button" class="btn btn-primary" (click)="downloadMarkdown()">
+          <button type="button" class="btn btn-secondary" (click)="downloadMarkdown()">
             Baixar .md
           </button>
-        </div>
-      }
+        }
+      </div>
     </div>
 
-    @if (activeTab() === 'structured') {
+    @if (activeTab() === 'pdf') {
+      <div class="pdf-preview-container">
+        @if (pdfLoading()) {
+          <div class="pdf-state">
+            <p>Gerando visualização do currículo em PDF...</p>
+          </div>
+        } @else if (pdfError(); as err) {
+          <div class="pdf-state pdf-state-error">
+            <p>{{ err }}</p>
+            <button type="button" class="btn btn-secondary" (click)="retryPdf()">
+              Tentar novamente
+            </button>
+          </div>
+        } @else if (pdfPreviewUrl(); as url) {
+          <iframe
+            class="pdf-preview-frame"
+            title="Preview do Currículo em PDF"
+            [src]="url"
+          ></iframe>
+        } @else {
+          <div class="pdf-state">
+            <p class="muted">Visualização do PDF indisponível.</p>
+          </div>
+        }
+      </div>
+    } @else if (activeTab() === 'structured') {
       @if (result.optimizedSummary) {
         <div class="structured-block">
           <h4>Resumo Profissional Otimizado</h4>
